@@ -7,10 +7,11 @@ Alpine).
 
 The source is the fork [joshkaspar/Puzzle](https://github.com/joshkaspar/Puzzle), which adds
 a Train Tracks puzzle on its `train-tracks` branch. Until it's built into the app, a
-standalone playtest page is served at `/tracks/` (see `tools/tracks/` in the fork).
+standalone playtest page is served at `/tracks/` (see `tools/tracks/` in the fork). The fork
+also adds Rack & Resonance, a daily synth-building puzzle, at `/rack/` (`tools/rack/`).
 
 Image: `ghcr.io/joshkaspar/puzzle-docker:<short fork commit>-n<nginx minor>`, e.g.
-`84f9100-n1.30` (also `:latest`).
+`f8a968b-n1.30` (also `:latest`).
 
 ## Run it
 
@@ -20,20 +21,21 @@ docker compose up -d
 ```
 
 Then open `http://<host>:8095` (or whatever `PUZZLE_PORT` you set). Train Tracks is at
-`http://<host>:8095/tracks/`.
+`http://<host>:8095/tracks/` and Rack & Resonance at `http://<host>:8095/rack/`.
 
 Settings in `.env`:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PUZZLE_TAG` | `84f9100-n1.30` | Image tag (short fork commit + nginx minor) |
+| `PUZZLE_TAG` | `f8a968b-n1.30` | Image tag (short fork commit + nginx minor) |
 | `PUZZLE_PORT` | `8095` | Host port |
 | `PUZZLE_BIND` | `0.0.0.0` | Host address to bind |
 | `PUZZLE_CONTAINER_NAME` | `puzzle` | Container name |
 | `PUZZLE_MEM_LIMIT` | `128m` | Memory limit |
 
-There are no volumes. Game progress is stored in each browser's IndexedDB, not on the
-server, so there is nothing to back up and progress doesn't sync between devices.
+There are no volumes. Game progress is stored in each browser (IndexedDB for the app,
+localStorage for Train Tracks and Rack & Resonance), not on the server, so there is nothing to back up and
+progress doesn't sync between devices.
 
 The container runs read-only, with all capabilities dropped except the four nginx needs
 (`CHOWN`, `SETUID`, `SETGID`, `NET_BIND_SERVICE`) and `no-new-privileges` set. It only serves

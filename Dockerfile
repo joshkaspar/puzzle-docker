@@ -8,7 +8,7 @@ ARG FLUTTER_IMAGE=ghcr.io/cirruslabs/flutter:stable
 
 FROM ${FLUTTER_IMAGE} AS build
 ARG PUZZLE_REPO=https://github.com/joshkaspar/Puzzle.git
-ARG PUZZLE_REF=84f9100ad8f904330da2604f40a56d88f61b0ea7
+ARG PUZZLE_REF=f8a968bae3f3cb8c8c8ef2c08fef0129456fe135
 WORKDIR /src
 RUN git init -q . \
  && git remote add origin "$PUZZLE_REPO" \
