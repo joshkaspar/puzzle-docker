@@ -1,8 +1,9 @@
 # Puzzle — Flutter web build served by nginx, plus two daily browser games.
-# The app is built from joshkaspar/Puzzle (a fork of sidhant947/puzzle) at
-# PUZZLE_REF. Upstream ships no web release or image. The games, Train Tracks
-# (/tracks/) and Rack & Resonance (/rack/), are prebuilt pages copied from
-# joshkaspar/kaspar-puzzles at GAMES_REF. Bump both refs deliberately.
+# The app is built from joshkaspar/Puzzle (a mirror of sidhant947/puzzle) at
+# PUZZLE_REF, a commit of its main. Upstream ships no web release or image.
+# The games, Train Tracks (/tracks/) and Rack & Resonance (/rack/), are prebuilt
+# pages copied from joshkaspar/kaspar-puzzles at GAMES_REF. Bump both refs
+# deliberately.
 # The nginx base tracks the stable line (even minor: 1.30, 1.32, ...).
 #
 # Targets: the default (last) stage is the app plus the games. `--target app`
@@ -12,7 +13,7 @@ ARG FLUTTER_IMAGE=ghcr.io/cirruslabs/flutter:stable
 
 FROM ${FLUTTER_IMAGE} AS build
 ARG PUZZLE_REPO=https://github.com/joshkaspar/Puzzle.git
-ARG PUZZLE_REF=f8a968bae3f3cb8c8c8ef2c08fef0129456fe135
+ARG PUZZLE_REF=9c35ad727892583e741faccf1c6f8d67bcb9804e
 WORKDIR /src
 RUN git init -q . \
  && git remote add origin "$PUZZLE_REPO" \
@@ -37,7 +38,7 @@ FROM nginx:1.30-alpine AS app
 LABEL org.opencontainers.image.source="https://github.com/joshkaspar/puzzle-docker" \
       org.opencontainers.image.licenses="GPL-3.0-only" \
       org.opencontainers.image.title="puzzle" \
-      org.opencontainers.image.description="Puzzle (joshkaspar/Puzzle, a fork of sidhant947/puzzle) Flutter web build served by nginx"
+      org.opencontainers.image.description="Puzzle (sidhant947/puzzle, via the mirror joshkaspar/Puzzle) Flutter web build served by nginx"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/build/web /usr/share/nginx/html
 EXPOSE 80
@@ -47,5 +48,5 @@ HEALTHCHECK --interval=60s --timeout=5s CMD wget -qO- http://127.0.0.1/ >/dev/nu
 # any same-named files from the app build (see the README if upstream ever adds
 # its own /tracks/ or /rack/).
 FROM app
-LABEL org.opencontainers.image.description="Puzzle (joshkaspar/Puzzle, a fork of sidhant947/puzzle) Flutter web build served by nginx, plus Train Tracks and Rack & Resonance (joshkaspar/kaspar-puzzles)"
+LABEL org.opencontainers.image.description="Puzzle (sidhant947/puzzle, via the mirror joshkaspar/Puzzle) Flutter web build served by nginx, plus Train Tracks and Rack & Resonance (joshkaspar/kaspar-puzzles)"
 COPY --from=games /src/site/ /usr/share/nginx/html/

@@ -9,13 +9,31 @@ The image is built from two sources, each pinned to a commit in the `Dockerfile`
 
 | Source | Pin | What it gives |
 |---|---|---|
-| [joshkaspar/Puzzle](https://github.com/joshkaspar/Puzzle), a fork of upstream | `PUZZLE_REF` | The Flutter app, at `/` |
+| [joshkaspar/Puzzle](https://github.com/joshkaspar/Puzzle), a mirror of upstream | `PUZZLE_REF`, a commit of its `main` | The Flutter app, at `/` |
 | [joshkaspar/kaspar-puzzles](https://github.com/joshkaspar/kaspar-puzzles) | `GAMES_REF` | Two prebuilt daily games: Train Tracks at `/tracks/` and Rack & Resonance at `/rack/` |
 
 The games stage only fetches the games repo's `site/` folder; nothing is built there.
 
 Image: `ghcr.io/joshkaspar/puzzle-docker:<short fork commit>-g<short games commit>-n<nginx minor>`,
-e.g. `f8a968b-g5bf98d2-n1.30` (also `:latest`).
+e.g. `9c35ad7-g5bf98d2-n1.30` (also `:latest`).
+
+## The fork
+
+[joshkaspar/Puzzle](https://github.com/joshkaspar/Puzzle) is a plain mirror of
+[sidhant947/puzzle](https://github.com/sidhant947/puzzle): its `main` has no commits of its
+own, and `PUZZLE_REF` pins a commit of it. It's kept for upstream PRs, and as a copy in case
+upstream rewrites or deletes history. To take upstream's updates:
+
+```sh
+git fetch upstream
+git checkout main && git merge --ff-only upstream/main && git push origin main
+```
+
+Review what came in, then bump `PUZZLE_REF` (see "Updating" below).
+
+Until 2026-11-22 the games lived in the fork, on its `train-tracks` branch (`tools/` and
+`web/tracks|rack`), and `PUZZLE_REF` pinned that branch. The branch is kept, so tags built
+from it (`…-n1.30` without a `-g` part) stay reproducible, but it's no longer deployed.
 
 ## Run it
 
@@ -31,7 +49,7 @@ Settings in `.env`:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `PUZZLE_TAG` | `f8a968b-g5bf98d2-n1.30` | Image tag (short fork commit + short games commit + nginx minor) |
+| `PUZZLE_TAG` | `9c35ad7-g5bf98d2-n1.30` | Image tag (short fork commit + short games commit + nginx minor) |
 | `PUZZLE_PORT` | `8095` | Host port |
 | `PUZZLE_BIND` | `0.0.0.0` | Host address to bind |
 | `PUZZLE_CONTAINER_NAME` | `puzzle` | Container name |
